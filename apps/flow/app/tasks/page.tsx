@@ -12,9 +12,11 @@ import {
   parseListQuery,
 } from '@campuz360/ui';
 import { LeaveTaskCard } from '../../components/LeaveRequestCard';
-import { decideRequestAction } from '../actions';
+import { ActionError } from '../../components/ActionError';
+import { decideLeaveAction } from '../actions';
 import { loadCampusInboxPreview } from '../../lib/inbox-preview';
 import { flowNav } from '../../lib/nav';
+import { flowActionErrorMessage } from '../../lib/action-feedback';
 
 interface TaskRow {
   id: string;
@@ -29,14 +31,15 @@ interface TaskRow {
 export default async function TasksPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; pageSize?: string }>;
+  searchParams: Promise<{ page?: string; pageSize?: string; decisionError?: string }>;
 }) {
   const user = await getUser();
   if (!user) redirect(shellUrl(NEXUS_LOGIN_PATH));
   const canApprove =
     (await userHasPermission(user.id, 'flow.leave.approve')) || (await userHasPermission(user.id, 'flow.admin'));
   if (!canApprove) redirect('/');
-  const { page, pageSize } = parseListQuery(await searchParams);
+  const params = await searchParams;
+  const { page, pageSize } = parseListQuery(params);
   const { from, to } = listRange(page, pageSize);
   const supabase = await createClient();
   const { data, count } = await supabase
@@ -60,12 +63,13 @@ export default async function TasksPage({
         description="Review pending leave, add an optional comment, and approve or reject from one queue."
       />
       <ListToolbar action="/flow/tasks" pageSize={pageSize} totalCount={totalCount} noun="tasks" />
+      <ActionError message={flowActionErrorMessage(params.decisionError)} />
       {!tasks.length ? (
         <EmptyState title="No pending tasks" description="The approval queue is clear." />
       ) : (
         <div className="space-y-3">
           {tasks.map((task) => (
-            <LeaveTaskCard key={task.id} task={task} formAction={decideRequestAction} />
+            <LeaveTaskCard key={task.id} task={task} formAction={decideLeaveAction} />
           ))}
         </div>
       )}

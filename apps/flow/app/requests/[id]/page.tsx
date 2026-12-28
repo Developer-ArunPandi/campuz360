@@ -50,6 +50,7 @@ export default async function RequestDetail({ params }: { params: Promise<{ id: 
         eyebrow={req.profiles?.display_name ?? 'Requester'}
         pipelineEvents={history ?? []}
         actions={null}
+        showReason
       />
       <LeaveWorkflowChart steps={steps} />
       <Card className="mt-5 rounded-2xl bg-bg/60">
