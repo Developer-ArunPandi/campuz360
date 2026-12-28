@@ -23,7 +23,7 @@ describe('submitLeaveAction', () => {
       })),
       '/?leaveError=invalid_leave_request',
     );
-    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.getFlowActiveUser).not.toHaveBeenCalled();
     expect(mocks.createClient).not.toHaveBeenCalled();
   });
 
@@ -37,7 +37,7 @@ describe('submitLeaveAction', () => {
       })),
       '/?leaveError=invalid_leave_type',
     );
-    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.getFlowActiveUser).not.toHaveBeenCalled();
     expect(mocks.createClient).not.toHaveBeenCalled();
   });
 

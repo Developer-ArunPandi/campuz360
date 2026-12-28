@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser, getUserPermissions, userHasPermission } from '@campuz360/auth/server';
-import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
+import { createClient, getUserPermissions, userHasPermission } from '@campuz360/auth/server';
 import {
   EmptyState,
   ListPagination,
@@ -17,6 +16,7 @@ import { decideLeaveAction } from '../actions';
 import { loadCampusInboxPreview } from '../../lib/inbox-preview';
 import { flowNav } from '../../lib/nav';
 import { flowActionErrorMessage } from '../../lib/action-feedback';
+import { requireFlowActiveUser } from '../../lib/flow-actions/active-user';
 
 interface TaskRow {
   id: string;
@@ -33,8 +33,7 @@ export default async function TasksPage({
 }: {
   searchParams: Promise<{ page?: string; pageSize?: string; decisionError?: string }>;
 }) {
-  const user = await getUser();
-  if (!user) redirect(shellUrl(NEXUS_LOGIN_PATH));
+  const user = await requireFlowActiveUser();
   const canApprove =
     (await userHasPermission(user.id, 'flow.leave.approve')) || (await userHasPermission(user.id, 'flow.admin'));
   if (!canApprove) redirect('/');

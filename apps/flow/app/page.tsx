@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
-import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
+import { createClient, getUserPermissions } from '@campuz360/auth/server';
 import {
   Button,
   CampusFlashToasts,
@@ -23,6 +22,7 @@ import { LeaveRequestCard } from '../components/LeaveRequestCard';
 import { FLOW_SORTS, FlowRequestsTable } from '../components/FlowRequestsTable';
 import { loadCampusInboxPreview } from '../lib/inbox-preview';
 import { flowNav } from '../lib/nav';
+import { requireFlowActiveUser } from '../lib/flow-actions/active-user';
 
 const STATUS_FILTERS = ['', 'pending', 'completed', 'rejected'] as const;
 
@@ -40,8 +40,7 @@ export default async function FlowHome({
     leaveSuccess?: string;
   }>;
 }) {
-  const user = await getUser();
-  if (!user) redirect(shellUrl(NEXUS_LOGIN_PATH));
+  const user = await requireFlowActiveUser();
   const params = await searchParams;
   const status = params.status;
   const { page, pageSize } = parseListQuery(params);

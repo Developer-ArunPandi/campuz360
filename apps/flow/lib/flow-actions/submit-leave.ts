@@ -1,9 +1,10 @@
 import { redirect } from 'next/navigation';
 import { leaveRequestSchema } from '@campuz360/contracts';
 import { NEXUS_LOGIN_PATH, shellUrl } from '@campuz360/auth';
-import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
+import { createClient, userHasPermission } from '@campuz360/auth/server';
 import { leaveRequestFeedbackCode, todayIsoDate } from '../action-feedback';
 import { isLeaveType } from '../leave-types';
+import { getFlowActiveUser } from './active-user';
 import { revalidateFlowPaths } from './shared';
 
 export async function submitLeave(formData: FormData): Promise<void> {
@@ -37,7 +38,7 @@ export async function submitLeave(formData: FormData): Promise<void> {
     redirect('/?leaveError=invalid_leave_type');
   }
 
-  const user = await getUser();
+  const user = await getFlowActiveUser();
   if (!user) {
     revalidateFlowPaths();
     redirect(shellUrl(NEXUS_LOGIN_PATH));

@@ -2,7 +2,7 @@ import { expect, vi } from 'vitest';
 import { todayIsoDate } from '../lib/action-feedback';
 
 const mocks = vi.hoisted(() => ({
-  getUser: vi.fn(),
+  getFlowActiveUser: vi.fn(),
   userHasPermission: vi.fn(),
   createClient: vi.fn(),
   revalidatePath: vi.fn(),
@@ -16,16 +16,19 @@ export function getMocks() {
 }
 
 vi.mock('@campuz360/auth/server', () => ({
-  getUser: mocks.getUser,
+  getUser: vi.fn(),
   userHasPermission: mocks.userHasPermission,
   createClient: mocks.createClient,
+}));
+vi.mock('../lib/flow-actions/active-user', () => ({
+  getFlowActiveUser: mocks.getFlowActiveUser,
 }));
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 
 export function resetActionMocks() {
   vi.clearAllMocks();
-  mocks.getUser.mockResolvedValue({ id: 'student-1' });
+  mocks.getFlowActiveUser.mockResolvedValue({ id: 'student-1' });
   mocks.userHasPermission.mockResolvedValue(true);
 }
 

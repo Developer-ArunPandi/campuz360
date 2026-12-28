@@ -1,11 +1,12 @@
 import { redirect } from 'next/navigation';
 import { NEXUS_LOGIN_PATH, shellUrl } from '@campuz360/auth';
-import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
+import { createClient, userHasPermission } from '@campuz360/auth/server';
 import { revalidatePath } from 'next/cache';
+import { getFlowActiveUser } from './active-user';
 import { revalidateFlowPaths } from './shared';
 
 export async function decideLeave(formData: FormData): Promise<void> {
-  const user = await getUser();
+  const user = await getFlowActiveUser();
   if (!user) {
     revalidateFlowPaths();
     redirect(shellUrl(NEXUS_LOGIN_PATH));
