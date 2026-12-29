@@ -64,13 +64,18 @@ export function makeSubmitDatabase(
   requestBuilder.insert.mockReturnValue(requestBuilder);
   requestBuilder.select.mockReturnValue(requestBuilder);
   const eventInsert = vi.fn().mockResolvedValue(eventResult);
+  const storageUpload = vi.fn().mockResolvedValue({ error: null });
+  const storageRemove = vi.fn().mockResolvedValue({ error: null });
   mocks.createClient.mockResolvedValue({
     from: vi.fn((table: string) =>
       table === 'flow_requests' ? requestBuilder : { insert: eventInsert },
     ),
+    storage: {
+      from: vi.fn(() => ({ upload: storageUpload, remove: storageRemove })),
+    },
     rpc: vi.fn().mockResolvedValue({ error: null }),
   });
-  return { requestBuilder, eventInsert };
+  return { requestBuilder, eventInsert, storageUpload, storageRemove };
 }
 
 export function makeDecisionDatabase(
