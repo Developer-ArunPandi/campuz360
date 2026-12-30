@@ -101,7 +101,10 @@ export async function reportMaintenanceAction(formData: FormData) {
   if (!input.ok) return campusFail('Could not report issue', input.error);
   const supabase = await createClient();
   const { error } = await supabase.from('residence_maintenance').insert({ resident_id: auth.user.id, ...input.data });
-  if (error) return campusFail('Could not report issue');
+  if (error) {
+    console.error('[residence:maintenance] insert failed', { code: error.code, message: error.message });
+    return campusFail('Could not report issue');
+  }
   revalidatePath('/residence/maintenance');
   return campusOk('Issue reported', { description: input.data.title });
 }
@@ -127,6 +130,7 @@ export async function roomChangeAction(formData: FormData) {
   const { error } = await supabase.from('residence_change_requests').insert({ resident_id: auth.user.id, reason: input.reason });
   if (error) return campusFail('Could not submit request');
   revalidatePath('/residence');
+  revalidatePath('/residence/change-requests');
   return campusOk('Room change requested', { description: 'Housing staff will review your request.' });
 }
 
