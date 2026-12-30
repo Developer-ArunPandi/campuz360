@@ -78,15 +78,20 @@ export function makeSubmitDatabase(
     return builder;
   };
   const rpc = vi.fn().mockResolvedValue({ error: null });
+  const storageUpload = vi.fn().mockResolvedValue({ error: null });
+  const storageRemove = vi.fn().mockResolvedValue({ error: null });
   mocks.createClient.mockResolvedValue({
     from: vi.fn((table: string) =>
       table === 'flow_requests' ? requestBuilder
         : table === 'flow_approval_events' ? { insert: eventInsert }
           : lookup(table),
     ),
+    storage: {
+      from: vi.fn(() => ({ upload: storageUpload, remove: storageRemove })),
+    },
     rpc,
   });
-  return { requestBuilder, eventInsert, rpc };
+  return { requestBuilder, eventInsert, rpc, storageUpload, storageRemove };
 }
 
 export function makeDecisionDatabase(
